@@ -1,0 +1,107 @@
+name: Notify followers
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "videos.json"
+  workflow_dispatch:
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Send OneSignal notification for new videos
+        env:
+          ONESIGNAL_API_KEY: ${{ secrets.ONESIGNAL_API_KEY }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          python3 <<'PY'
+          import json
+          import os
+          import subprocess
+          import sys
+          import time
+          import urllib.error
+          import urllib.request
+
+          APP_ID = "a4835630-b82d-43d1-aa90-819a6b45986c"
+          SITE_URL = "https://video-site-3ju.pages.dev"
+
+          api_key = os.environ.get("ONESIGNAL_API_KEY", "").strip()
+          if not api_key:
+              print("::error::ONESIGNAL_API_KEY secret is missing in GitHub Settings > Secrets and variables > Actions")
+              sys.exit(1)
+
+          def load_current():
+              with open("videos.json", encoding="utf-8") as f:
+                  data = json.load(f)
+              return data if isinstance(data, list) else []
+
+          def load_previous():
+              try:
+                  raw = subprocess.check_output(
+                      ["git", "show", "HEAD~1:videos.json"], text=True
+                  )
+                  data = json.loads(raw)
+                  return data if isinstance(data, list) else []
+              except Exception:
+                  return []
+
+          if os.environ.get("EVENT_NAME") == "workflow_dispatch":
+              title = "فيديوهاتي"
+              message = "دي تجربة تلقائية، كده الإشعارات هتوصل لوحدها لما تنزل حلقة جديدة"
+              image = ""
+          else:
+              current = load_current()
+              previous = load_previous()
+              if len(current) <= len(previous):
+                  print(f"No new videos ({len(previous)} -> {len(current)}), skipping notification.")
+                  sys.exit(0)
+              added = current[len(previous):]
+              latest = added[-1] if added else {}
+              video_title = str(latest.get("title") or "فيديو جديد").strip()
+              if len(added) == 1:
+                  title = "نزلت حلقة جديدة"
+              else:
+                  title = f"نزل {len(added)} فيديوهات جداد"
+              message = video_title
+              image = str(latest.get("thumbnail") or "").strip()
+              # Give Cloudflare Pages a minute to publish the new video first
+              time.sleep(60)
+
+          payload = {
+              "app_id": APP_ID,
+              "target_channel": "push",
+              "included_segments": ["Subscribed Users"],
+              "headings": {"en": title, "ar": title},
+              "contents": {"en": message, "ar": message},
+              "url": SITE_URL,
+              "chrome_web_icon": SITE_URL + "/icon-512.png",
+          }
+          if image.startswith("http"):
+              payload["big_picture"] = image
+              payload["chrome_web_image"] = image
+
+          request = urllib.request.Request(
+              "https://api.onesignal.com/notifications?c=push",
+              data=json.dumps(payload).encode("utf-8"),
+              headers={
+                  "Content-Type": "application/json",
+                  "Authorization": "Key " + api_key,
+              },
+              method="POST",
+          )
+          try:
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  body = response.read().decode("utf-8", "replace")
+                  print("OneSignal response:", response.status, body)
+          except urllib.error.HTTPError as error:
+              body = error.read().decode("utf-8", "replace")
+              print(f"::error::OneSignal API failed with {error.code}: {body}")
+              sys.exit(1)
+          PY
