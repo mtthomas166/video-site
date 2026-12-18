@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فيديوهاتي</title>
+<meta name="theme-color" content="#0f1115">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="header">
+  <div class="header-inner">
+    <a class="logo" href="./" id="logoLink">
+      <span class="logo-icon">▶</span>
+      <span id="siteName">فيديوهاتي</span>
+    </a>
+    <input id="searchInput" class="search" type="search" placeholder="ابحث عن فيديو...">
+  </div>
+</header>
+
+<main class="container">
+  <section id="homeView">
+    <div id="chips" class="chips"></div>
+    <div id="state" class="state">جاري التحميل...</div>
+    <div id="grid" class="grid"></div>
+  </section>
+
+  <section id="watchView" hidden>
+    <button id="backBtn" class="back-btn">→ رجوع</button>
+    <div id="playerWrap" class="player-wrap"></div>
+    <h1 id="watchTitle" class="watch-title"></h1>
+    <div class="watch-meta">
+      <span id="watchCategory" class="badge"></span>
+      <button id="shareBtn" class="share-btn">نسخ رابط الفيديو</button>
+    </div>
+    <p id="watchDesc" class="watch-desc"></p>
+  </section>
+</main>
+
+<footer class="footer"><span id="footerName">فيديوهاتي</span></footer>
+<script src="app.js"></script>
+</body>
+</html>
