@@ -7,7 +7,32 @@
 <meta name="theme-color" content="#0f1115">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="فيديوهاتي">
 <link rel="stylesheet" href="style.css">
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function (OneSignal) {
+    await OneSignal.init({
+      appId: "a4835630-b82d-43d1-aa90-819a6b45986c",
+      serviceWorkerPath: "push/onesignal/OneSignalSDKWorker.js",
+      serviceWorkerParam: { scope: "/push/onesignal/" },
+      autoResubscribe: true,
+      welcomeNotification: {
+        title: "فيديوهاتي",
+        message: "تمام، كده هيوصلك إشعار لما ينزل فيديو جديد"
+      },
+      promptOptions: {
+        slidedown: { prompts: [{ type: "push", autoPrompt: false }] }
+      },
+      notifyButton: { enable: false }
+    });
+  });
+</script>
 </head>
 <body>
 <header class="header">
@@ -19,6 +44,35 @@
     <input id="searchInput" class="search" type="search" placeholder="ابحث عن فيديو...">
   </div>
 </header>
+
+<div class="container banner-wrap">
+  <section id="appBanner" class="app-banner" hidden>
+    <img class="app-banner-icon" src="icon-192.png" alt="">
+    <div class="app-banner-text">
+      <div class="app-banner-title">حمّل تطبيق فيديوهاتي</div>
+      <div class="app-banner-desc">ثبته على جهازك وافتحه بسرعة من الشاشة الرئيسية</div>
+    </div>
+    <div class="app-banner-actions">
+      <button id="installBtn" class="install-btn">تثبيت التطبيق</button>
+      <button id="notifyBtn" class="notify-btn">🔔 فعّل الإشعارات</button>
+    </div>
+    <button id="closeBannerBtn" class="banner-close" aria-label="إغلاق">✕</button>
+  </section>
+</div>
+
+<div id="installModal" class="modal" hidden>
+  <div class="modal-card">
+    <h2>تثبيت التطبيق</h2>
+    <p id="installSteps"></p>
+    <button id="closeModalBtn" class="install-btn">تمام</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden>
+  <span id="toastMsg"></span>
+  <button id="toastAction" class="toast-action" hidden></button>
+  <button id="closeToastBtn" class="toast-close" aria-label="إغلاق">✕</button>
+</div>
 
 <main class="container">
   <section id="homeView">

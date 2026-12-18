@@ -1,5 +1,6 @@
-const CACHE = "video-site-v1";
-const STATIC_FILES = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest", "icon.svg"];
+const CACHE = "video-site-v3";
+const STATIC_FILES = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest",
+  "icon.svg", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(STATIC_FILES)));
@@ -23,4 +24,19 @@ self.addEventListener("fetch", e => {
   } else {
     e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request)));
   }
+});
+
+// Tapping a notification opens the site
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  e.waitUntil(
+    clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
+      for (const client of list) {
+        if (client.url.startsWith(self.location.origin) && "focus" in client) {
+          return client.focus();
+        }
+      }
+      return clients.openWindow("./");
+    })
+  );
 });

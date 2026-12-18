@@ -81,3 +81,59 @@ body {
   .grid { grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 12px; }
   .watch-title { font-size: 1.2rem; }
 }
+
+.banner-wrap { padding-top: 16px; padding-bottom: 0; }
+.app-banner {
+  display: flex; align-items: center; gap: 14px;
+  background: linear-gradient(135deg, #2a1420, #171a21);
+  border: 1px solid #ff4757; border-radius: 16px; padding: 14px 16px;
+}
+.app-banner-icon { width: 54px; height: 54px; border-radius: 14px; }
+.app-banner-text { flex: 1; min-width: 160px; }
+.app-banner-title { font-weight: 800; font-size: 1.1rem; }
+.app-banner-desc { color: #cfd3da; font-size: .92rem; margin-top: 3px; line-height: 1.6; }
+.app-banner-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.install-btn {
+  background: #ff4757; color: #fff; border: none; padding: 11px 22px;
+  border-radius: 999px; font-size: 1rem; font-weight: 700; cursor: pointer;
+}
+.notify-btn {
+  background: #23262f; color: #fff; border: 1px solid #3a3f4d;
+  padding: 11px 18px; border-radius: 999px; font-size: .95rem; cursor: pointer;
+}
+.notify-btn:disabled { opacity: .75; cursor: default; }
+.banner-close {
+  align-self: flex-start; background: none; border: none;
+  color: #9aa0ab; cursor: pointer; font-size: 1rem;
+}
+.modal {
+  position: fixed; inset: 0; background: rgba(0,0,0,.7);
+  display: grid; place-items: center; z-index: 50; padding: 16px;
+}
+.modal[hidden] { display: none; }
+.modal-card {
+  background: #171a21; border: 1px solid #2b2f3a; border-radius: 16px;
+  padding: 24px; max-width: 420px; width: 100%; text-align: center;
+}
+.modal-card h2 { margin-bottom: 12px; }
+.modal-card p { color: #cfd3da; line-height: 2; margin-bottom: 18px; }
+.toast {
+  position: fixed; bottom: 20px; left: 50%;
+  transform: translate(-50%, 20px); opacity: 0; transition: all .3s ease;
+  background: #1e222b; border: 1px solid #ff4757; color: #fff;
+  border-radius: 14px; padding: 13px 16px;
+  display: flex; align-items: center; gap: 12px; z-index: 60;
+  max-width: calc(100vw - 32px); box-shadow: 0 10px 30px rgba(0,0,0,.45);
+}
+.toast[hidden] { display: none; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast-action {
+  background: #ff4757; color: #fff; border: none; padding: 7px 16px;
+  border-radius: 999px; cursor: pointer; font-weight: 700; white-space: nowrap;
+}
+.toast-close { background: none; border: none; color: #9aa0ab; cursor: pointer; }
+@media (max-width: 600px) {
+  .app-banner { flex-wrap: wrap; }
+  .app-banner-actions { width: 100%; }
+  .app-banner-actions button { flex: 1; }
+}
