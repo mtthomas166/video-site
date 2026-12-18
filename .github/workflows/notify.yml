@@ -77,7 +77,7 @@ jobs:
           payload = {
               "app_id": APP_ID,
               "target_channel": "push",
-              "included_segments": ["Subscribed Users"],
+              "included_segments": ["Total Users"],
               "headings": {"en": title, "ar": title},
               "contents": {"en": message, "ar": message},
               "url": SITE_URL,
