@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>فيديوهاتي</title>
+<meta name="description" content="موقع فيديوهاتي لمشاهدة أحدث الحلقات والفيديوهات. الموقع لا يطلب كلمات سر أو بيانات دفع.">
 <meta name="theme-color" content="#0f1115">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
@@ -49,11 +50,11 @@
   <section id="appBanner" class="app-banner" hidden>
     <img class="app-banner-icon" src="icon-192.png" alt="">
     <div class="app-banner-text">
-      <div class="app-banner-title">حمّل تطبيق فيديوهاتي</div>
-      <div class="app-banner-desc">ثبته على جهازك وافتحه بسرعة من الشاشة الرئيسية</div>
+      <div class="app-banner-title">فيديوهاتي على شاشتك الرئيسية</div>
+      <div class="app-banner-desc">أضف الموقع للشاشة الرئيسية عشان توصله بسرعة، من غير تحميل أي برامج</div>
     </div>
     <div class="app-banner-actions">
-      <button id="installBtn" class="install-btn">تثبيت التطبيق</button>
+      <button id="installBtn" class="install-btn">إضافة للشاشة الرئيسية</button>
       <button id="notifyBtn" class="notify-btn">🔔 فعّل الإشعارات</button>
     </div>
     <button id="closeBannerBtn" class="banner-close" aria-label="إغلاق">✕</button>
@@ -62,7 +63,7 @@
 
 <div id="installModal" class="modal" hidden>
   <div class="modal-card">
-    <h2>تثبيت التطبيق</h2>
+    <h2>إضافة للشاشة الرئيسية</h2>
     <p id="installSteps"></p>
     <button id="closeModalBtn" class="install-btn">تمام</button>
   </div>
@@ -93,7 +94,7 @@
   </section>
 </main>
 
-<footer class="footer"><span id="footerName">فيديوهاتي</span></footer>
+<footer class="footer"><span id="footerName">فيديوهاتي</span> · موقع لمشاهدة الفيديوهات، لا نطلب كلمات سر أو بيانات دفع</footer>
 <script src="app.js"></script>
 </body>
 </html>

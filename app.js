@@ -92,6 +92,7 @@ function openVideo(index, push) {
   document.getElementById("playerWrap").innerHTML =
     `<iframe src="${escapeHtml(extractEmbedSrc(video.embedUrl))}" allowfullscreen ` +
     `allow="autoplay; fullscreen; picture-in-picture; encrypted-media" ` +
+    `sandbox="allow-scripts allow-same-origin allow-presentation allow-forms" ` +
     `referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
   document.getElementById("watchTitle").textContent = video.title || "";
   const badge = document.getElementById("watchCategory");
@@ -171,19 +172,19 @@ function setupAppBanner() {
   if (isStandaloneApp) return; // Already opened from the installed app
   const dismissedAt = Number(localStorage.getItem("appBannerDismissedAt") || 0);
   if (Date.now() - dismissedAt < 3 * 24 * 60 * 60 * 1000) return; // Hidden for 3 days after closing
-  appBanner.hidden = false;
+  // Show the banner only after the visitor has seen the site for a while
+  setTimeout(() => { if (!isStandaloneApp) appBanner.hidden = false; }, 20000);
 }
 
 window.addEventListener("beforeinstallprompt", e => {
   e.preventDefault();
-  deferredInstallPrompt = e;
-  if (!isStandaloneApp) appBanner.hidden = false;
+  deferredInstallPrompt = e; // Banner appears later via setupAppBanner
 });
 
 window.addEventListener("appinstalled", () => {
   appBanner.hidden = true;
   deferredInstallPrompt = null;
-  showToast("اتثبت التطبيق بنجاح، هتلاقيه على الشاشة الرئيسية");
+  showToast("اتضاف الموقع للشاشة الرئيسية بنجاح");
 });
 
 document.getElementById("closeBannerBtn").addEventListener("click", () => {
