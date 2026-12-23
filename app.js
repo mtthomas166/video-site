@@ -106,7 +106,6 @@ function openVideo(index, push) {
   document.getElementById("playerWrap").innerHTML =
     `<iframe src="${escapeHtml(extractEmbedSrc(video.embedUrl))}" allowfullscreen ` +
     `allow="autoplay; fullscreen; picture-in-picture; encrypted-media" ` +
-    `sandbox="allow-scripts allow-same-origin allow-presentation allow-forms" ` +
     `referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
   document.getElementById("watchTitle").textContent = video.title || "";
   const badge = document.getElementById("watchCategory");

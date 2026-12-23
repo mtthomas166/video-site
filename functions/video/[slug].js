@@ -119,7 +119,7 @@ h2{font-size:20px;margin:34px 0 14px}
 </div></header>
 <main class="container">
 <nav class="crumbs"><a href="/">الرئيسية</a>${video.category ? ` › ${escapeHtml(video.category)}` : ""} › ${escapeHtml(title)}</nav>
-<div class="player-wrap"><iframe src="${escapeHtml(embed)}" title="${escapeHtml(title)}" allowfullscreen allow="autoplay; fullscreen; picture-in-picture; encrypted-media" sandbox="allow-scripts allow-same-origin allow-presentation allow-forms" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+<div class="player-wrap"><iframe src="${escapeHtml(embed)}" title="${escapeHtml(title)}" allowfullscreen allow="autoplay; fullscreen; picture-in-picture; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
 <h1>${escapeHtml(title)}</h1>
 <div class="meta">
 ${video.category ? `<span class="badge">${escapeHtml(video.category)}</span>` : ""}
