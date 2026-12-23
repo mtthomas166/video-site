@@ -31,6 +31,23 @@ function extractEmbedSrc(value) {
   return match ? match[1] : text;
 }
 
+
+// Build the permanent page link for a video, e.g. /video/5-مسلسل-الحلقة-16
+function slugify(title) {
+  return String(title || "")
+    .toLowerCase()
+    .replace(/[\u064B-\u0652]/g, "")
+    .replace(/[^\u0600-\u06FFa-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80)
+    .replace(/-+$/g, "");
+}
+function videoPath(video) {
+  const custom = String(video.slug || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  const segment = custom || (video._index + "-" + (slugify(video.title) || "video"));
+  return "/video/" + encodeURIComponent(segment);
+}
+
 function renderChips() {
   const categories = [...new Set(videos.map(v => (v.category || "").trim()).filter(Boolean))];
   const all = ["", ...categories];
@@ -67,7 +84,7 @@ function renderGrid() {
   stateEl.hidden = true;
 
   gridEl.innerHTML = visible.map(v => `
-    <article class="card" data-index="${v._index}">
+    <a class="card" href="${videoPath(v)}">
       <div class="thumb">
         ${v.thumbnail ? `<img src="${escapeHtml(v.thumbnail)}" alt="" loading="lazy" onerror="this.remove()">` : ""}
         <span class="play">▶</span>
@@ -76,12 +93,9 @@ function renderGrid() {
         <div class="card-title">${escapeHtml(v.title)}</div>
         ${v.category ? `<span class="badge">${escapeHtml(v.category)}</span>` : ""}
       </div>
-    </article>
+    </a>
   `).join("");
 
-  gridEl.querySelectorAll(".card").forEach(card => {
-    card.addEventListener("click", () => openVideo(Number(card.dataset.index), true));
-  });
 }
 
 function openVideo(index, push) {
@@ -113,16 +127,19 @@ function showHome(push) {
 }
 
 function applyUrl() {
+  // Old shared links looked like ?v=5, send them to the video's own page
   const param = new URLSearchParams(location.search).get("v");
-  if (param !== null && videos[Number(param)]) openVideo(Number(param), false);
-  else showHome(false);
+  if (param !== null && videos[Number(param)]) {
+    location.replace(videoPath(videos[Number(param)]));
+    return;
+  }
+  showHome(false);
 }
 
 document.getElementById("backBtn").addEventListener("click", () => showHome(true));
 document.getElementById("logoLink").addEventListener("click", e => { e.preventDefault(); showHome(true); });
 document.getElementById("searchInput").addEventListener("input", e => {
   searchQuery = e.target.value;
-  if (!watchView.hidden) showHome(true);
   renderGrid();
 });
 document.getElementById("shareBtn").addEventListener("click", async e => {
