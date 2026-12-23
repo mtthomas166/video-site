@@ -180,9 +180,18 @@ async function init() {
 }
 init();
 
-// PWA service worker (only works over http/https, not from a local file)
-if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  navigator.serviceWorker.register("sw.js").catch(() => {});
+// Service worker caching was removed: it kept serving old copies of the
+// site after updates. Unregister any old one and clear its caches.
+// OneSignal has its own worker under /push/onesignal/ and is left alone.
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.getRegistrations().then(regs => {
+    regs.forEach(reg => {
+      if (!reg.scope.includes("/push/onesignal/")) reg.unregister();
+    });
+  }).catch(() => {});
+}
+if ("caches" in window) {
+  caches.keys().then(keys => keys.forEach(k => caches.delete(k))).catch(() => {});
 }
 
 
