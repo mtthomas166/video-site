@@ -1,5 +1,6 @@
 // Site name shown in the header, footer and browser tab
 const SITE_NAME = "فيديوهاتي";
+const HOME_TITLE = "فيديوهاتي | مشاهدة أحدث الحلقات والمسلسلات المترجمة";
 
 // Welcome notification text shown once a day on open. Leave empty to disable it.
 const ANNOUNCEMENT = "أهلاً بيك في فيديوهاتي، تابع أحدث الفيديوهات أول بأول";
@@ -16,7 +17,7 @@ const watchView = document.getElementById("watchView");
 
 document.getElementById("siteName").textContent = SITE_NAME;
 document.getElementById("footerName").textContent = SITE_NAME;
-document.title = SITE_NAME;
+document.title = HOME_TITLE;
 
 function escapeHtml(text) {
   return String(text || "")
@@ -97,7 +98,7 @@ function renderGrid() {
   gridEl.innerHTML = visible.map(v => `
     <a class="card" href="${videoPath(v)}">
       <div class="thumb">
-        ${v.thumbnail ? `<img src="${escapeHtml(v.thumbnail)}" alt="" loading="lazy" onerror="this.remove()">` : ""}
+        ${v.thumbnail ? `<img src="${escapeHtml(v.thumbnail)}" alt="${escapeHtml(cleanTitle(v.title))}" loading="lazy" onerror="this.remove()">` : ""}
         <span class="play">▶</span>
       </div>
       <div class="card-body">
@@ -132,7 +133,7 @@ function showHome(push) {
   watchView.hidden = true;
   homeView.hidden = false;
   document.getElementById("playerWrap").innerHTML = ""; // Stops playback
-  document.title = SITE_NAME;
+  document.title = HOME_TITLE;
   if (push) history.pushState({}, "", location.pathname);
 }
 
