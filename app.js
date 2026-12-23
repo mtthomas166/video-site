@@ -32,9 +32,20 @@ function extractEmbedSrc(value) {
 }
 
 
+
+// Titles are often pasted from file names, e.g. "مسلسل ليلى الحلقة 1 .mp4"
+function cleanTitle(title) {
+  return String(title || "")
+    .replace(/\.(mp4|mkv|avi|mov|webm|m4v|flv|wmv)\b/gi, " ")
+    .replace(/_/g, " ")
+    .replace(/\s+/g, " ")
+    .replace(/[\s.\-_]+$/g, "")
+    .trim();
+}
+
 // Build the permanent page link for a video, e.g. /video/5-مسلسل-الحلقة-16
 function slugify(title) {
-  return String(title || "")
+  return cleanTitle(title)
     .toLowerCase()
     .replace(/[\u064B-\u0652]/g, "")
     .replace(/[^\u0600-\u06FFa-z0-9]+/g, "-")
@@ -90,7 +101,7 @@ function renderGrid() {
         <span class="play">▶</span>
       </div>
       <div class="card-body">
-        <div class="card-title">${escapeHtml(v.title)}</div>
+        <div class="card-title">${escapeHtml(cleanTitle(v.title))}</div>
         ${v.category ? `<span class="badge">${escapeHtml(v.category)}</span>` : ""}
       </div>
     </a>

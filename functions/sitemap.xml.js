@@ -1,5 +1,5 @@
 
-import { SITE_ORIGIN, escapeHtml, videoUrl, loadVideos } from "./_lib/videos.js";
+import { SITE_ORIGIN, escapeHtml, videoUrl, loadVideos, cleanTitle } from "./_lib/videos.js";
 
 export async function onRequestGet(context) {
   let videos = [];
@@ -19,7 +19,7 @@ export async function onRequestGet(context) {
       changefreq: "weekly",
       priority: "0.8",
       image: String(video.thumbnail || "").trim() || null,
-      title: video.title || ""
+      title: cleanTitle(video.title)
     });
   });
 

@@ -1,5 +1,5 @@
 
-import { SITE_NAME, SITE_ORIGIN, escapeHtml, extractEmbedSrc, videoSegment, videoPath, videoUrl, metaDescription, loadVideos } from "../_lib/videos.js";
+import { SITE_NAME, SITE_ORIGIN, escapeHtml, extractEmbedSrc, videoSegment, videoPath, videoUrl, metaDescription, loadVideos, cleanTitle } from "../_lib/videos.js";
 
 function notFound() {
   return new Response(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">
@@ -31,7 +31,7 @@ export async function onRequestGet(context) {
     return Response.redirect(videoUrl(video, index), 301);
   }
 
-  const title = video.title || "فيديو";
+  const title = cleanTitle(video.title) || "فيديو";
   const desc = metaDescription(video);
   const canonical = videoUrl(video, index);
   const thumb = String(video.thumbnail || "").trim();
@@ -60,8 +60,8 @@ export async function onRequestGet(context) {
 
   const relatedHtml = related.map(({ v, i }) => `
     <a class="rel-card" href="${videoPath(v, i)}">
-      <span class="rel-thumb">${v.thumbnail ? `<img src="${escapeHtml(v.thumbnail)}" alt="${escapeHtml(v.title)}" loading="lazy" onerror="this.remove()">` : ""}<span class="play">▶</span></span>
-      <span class="rel-title">${escapeHtml(v.title)}</span>
+      <span class="rel-thumb">${v.thumbnail ? `<img src="${escapeHtml(v.thumbnail)}" alt="${escapeHtml(cleanTitle(v.title))}" loading="lazy" onerror="this.remove()">` : ""}<span class="play">▶</span></span>
+      <span class="rel-title">${escapeHtml(cleanTitle(v.title))}</span>
     </a>`).join("");
 
   const html = `<!DOCTYPE html>

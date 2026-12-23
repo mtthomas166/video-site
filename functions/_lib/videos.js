@@ -14,8 +14,19 @@ export function extractEmbedSrc(value) {
   return match ? match[1] : text;
 }
 
-export function slugify(title) {
+
+// Titles are often pasted from file names, e.g. "مسلسل ليلى الحلقة 1 .mp4"
+export function cleanTitle(title) {
   return String(title || "")
+    .replace(/\.(mp4|mkv|avi|mov|webm|m4v|flv|wmv)\b/gi, " ")
+    .replace(/_/g, " ")
+    .replace(/\s+/g, " ")
+    .replace(/[\s.\-_]+$/g, "")
+    .trim();
+}
+
+export function slugify(title) {
+  return cleanTitle(title)
     .toLowerCase()
     .replace(/[\u064B-\u0652]/g, "")
     .replace(/[^\u0600-\u06FFa-z0-9]+/g, "-")
@@ -40,7 +51,7 @@ export function videoUrl(video, index) {
 
 export function metaDescription(video) {
   const desc = String(video.description || "").trim().replace(/\s+/g, " ");
-  const fallback = "شاهد " + (video.title || "الفيديو") + " مترجم بجودة عالية على موقع فيديوهاتي، مع إشعارات عند نزول حلقات جديدة.";
+  const fallback = "شاهد " + (cleanTitle(video.title) || "الفيديو") + " مترجم بجودة عالية على موقع فيديوهاتي، مع إشعارات عند نزول حلقات جديدة.";
   const text = desc || fallback;
   return text.length > 160 ? text.slice(0, 157).trim() + "..." : text;
 }
