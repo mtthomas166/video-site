@@ -1,6 +1,35 @@
 
 import { SITE_NAME, SITE_ORIGIN, escapeHtml, extractEmbedSrc, videoSegment, videoPath, videoUrl, metaDescription, loadVideos, cleanTitle } from "../_lib/videos.js";
 
+// Keep the <title> tag at 70 characters or less (Bing flags longer titles).
+// The full title still appears in the H1, Open Graph and schema.
+function pageTitle(title) {
+  const suffix = " | " + SITE_NAME;
+  const full = title + suffix;
+  if (full.length <= 70) return full;
+  if (title.length <= 70) return title;
+
+  // Titles often mix Arabic + the full English name. The Arabic part alone
+  // (with the site name) usually fits and reads better than a cut-off title.
+  const latinAt = title.search(/[A-Za-z]/);
+  if (latinAt > 0) {
+    const arabicPart = title.slice(0, latinAt).replace(/[\s|،,:؛-]+$/u, "").trim();
+    if (arabicPart.length >= 25 && (arabicPart + suffix).length <= 70) {
+      return arabicPart + suffix;
+    }
+    const latinPart = title.slice(latinAt).trim();
+    if (arabicPart.length < 25 && (latinPart + suffix).length <= 70) {
+      return latinPart + suffix;
+    }
+  }
+
+  // Fallback: cut at the last space before the limit, never mid-word.
+  let cut = title.slice(0, 70);
+  const lastSpace = cut.lastIndexOf(" ");
+  if (lastSpace > 40) cut = cut.slice(0, lastSpace);
+  return cut.replace(/[\s|،,:؛-]+$/u, "").trim();
+}
+
 function notFound() {
   return new Response(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -32,6 +61,7 @@ export async function onRequestGet(context) {
   }
 
   const title = cleanTitle(video.title) || "فيديو";
+  const docTitle = pageTitle(title);
   const desc = metaDescription(video);
   const canonical = videoUrl(video, index);
   const thumb = String(video.thumbnail || "").trim();
@@ -61,7 +91,7 @@ export async function onRequestGet(context) {
   const relatedHtml = related.map(({ v, i }) => `
     <a class="rel-card" href="${videoPath(v, i)}">
       <span class="rel-thumb">${v.thumbnail ? `<img src="${escapeHtml(v.thumbnail)}" alt="${escapeHtml(cleanTitle(v.title))}" loading="lazy" onerror="this.remove()">` : ""}<span class="play">▶</span></span>
-      <span class="rel-title">${escapeHtml(cleanTitle(v.title))}</span>
+      <h3 class="rel-title">${escapeHtml(cleanTitle(v.title))}</h3>
     </a>`).join("");
 
   const html = `<!DOCTYPE html>
@@ -69,7 +99,7 @@ export async function onRequestGet(context) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${escapeHtml(title)} | ${SITE_NAME}</title>
+<title>${escapeHtml(docTitle)}</title>
 <meta name="description" content="${escapeHtml(desc)}">
 <link rel="canonical" href="${canonical}">
 <meta name="robots" content="index, follow">
@@ -109,7 +139,7 @@ h2{font-size:20px;margin:34px 0 14px}
 .rel-thumb{position:relative;display:block;aspect-ratio:16/9;background:#232833}
 .rel-thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.7)}
-.rel-title{display:block;padding:12px;font-size:15px;line-height:1.6}
+.rel-title{display:block;padding:12px;font-size:15px;line-height:1.6;margin:0;font-weight:600}
 .footer{text-align:center;color:#9aa4b2;padding:24px 16px;border-top:1px solid #232833;font-size:14px}
 </style>
 </head>
