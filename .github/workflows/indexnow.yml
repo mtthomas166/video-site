@@ -1,0 +1,29 @@
+name: IndexNow (new videos only)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - videos.json
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Submit only added or changed video URLs
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          INDEXNOW_KEY: "25ea8090fdc478e0e1dfd379ae2e7a37"
+        run: python3 .github/scripts/indexnow.py
