@@ -102,7 +102,7 @@ function renderGrid() {
         <span class="play">▶</span>
       </div>
       <div class="card-body">
-        <div class="card-title">${escapeHtml(cleanTitle(v.title))}</div>
+        <h2 class="card-title">${escapeHtml(cleanTitle(v.title))}</h2>
         ${v.category ? `<span class="badge">${escapeHtml(v.category)}</span>` : ""}
       </div>
     </a>
@@ -119,7 +119,7 @@ function openVideo(index, push) {
     `<iframe src="${escapeHtml(extractEmbedSrc(video.embedUrl))}" allowfullscreen ` +
     `allow="autoplay; fullscreen; picture-in-picture; encrypted-media" ` +
     `referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
-  document.getElementById("watchTitle").textContent = video.title || "";
+  document.getElementById("watchTitle").textContent = cleanTitle(video.title) || "";
   const badge = document.getElementById("watchCategory");
   badge.textContent = video.category || "";
   badge.style.display = video.category ? "" : "none";
